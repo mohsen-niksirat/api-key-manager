@@ -1,4 +1,4 @@
-const CACHE_NAME = 'api-key-manager-v14';
+const CACHE_NAME = 'api-key-manager-v15';
 
 // Relative paths so the app works under a subpath (e.g. GitHub Pages project sites)
 const STATIC_ASSETS = [
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
   './index.html',
   './css/styles.css',
   './js/app.js',
+  './js/vault3d.js',
   './js/storage.js',
   './js/providers.js',
   './js/crypto.js',

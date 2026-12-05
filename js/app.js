@@ -11,6 +11,7 @@ import {
 } from './crypto.js';
 import { I18n } from './i18n.js';
 import { testKey, testAllKeys, fetchModels, parseModelsResponse } from './keytester.js';
+import { initVault3DCanvas, bindCardTilt3D } from './vault3d.js';
 
 const BACKUP_PREFIX = 'AKM-ENCRYPTED-BACKUP:v1:';
 
@@ -32,6 +33,8 @@ export class App {
     this.listFilter = 'all';
     this.listSort = 'pinned';
     this.cardLayout = 'auto';
+    this.vault3d = null;
+    this.lock3d = null;
   }
 
   /** Translate helper bound to the current language. */
@@ -45,10 +48,24 @@ export class App {
     const savedLang = await this.storage.getSetting('language');
     this.i18n.setLang(savedLang || I18n.detectLang());
     this.bindEvents();
+    this.init3D();
     await this.loadSettings();
     await this.initEncryption();
     await this.loadProviders();
     this.registerServiceWorker();
+  }
+
+  init3D() {
+    this.vault3d = initVault3DCanvas(document.getElementById('vault3dCanvas'), { mode: 'hero' });
+    this.lock3d = initVault3DCanvas(document.getElementById('vaultLock3dCanvas'), { mode: 'lock' });
+    bindCardTilt3D(document.getElementById('providersContainer'));
+
+    const modalEncrypt = document.getElementById('modalEncrypt');
+    modalEncrypt?.addEventListener('input', (e) => {
+      if (e.target instanceof HTMLInputElement && e.target.type === 'password') {
+        this.lock3d?.pulse(0.45);
+      }
+    });
   }
 
   registerServiceWorker() {
@@ -282,6 +299,10 @@ export class App {
     if (!strip) return;
     const totalProviders = allProviders.length;
     const totalKeys = allProviders.reduce((sum, p) => sum + (p.keys?.length || 0), 0);
+    const encStateKey = !this.encryptEnabled ? 'plaintext' : (this.masterPassword ? 'unlocked' : 'locked');
+    this.vault3d?.setState(encStateKey);
+    this.lock3d?.setState(encStateKey);
+
     const encState = !this.encryptEnabled
       ? { label: this.t('statsEncryptedOff'), cls: 'off' }
       : (this.masterPassword
@@ -357,9 +378,11 @@ export class App {
       const more = keyCount > 2 ? `<span class="key-preview more">+${keyCount - 2} ${escapeHtml(this.t('more'))}</span>` : '';
       body = `
         <div class="provider-body">
-          <div class="provider-stats">
-            <span class="stat-badge active">${activeKeys} ${escapeHtml(this.t('active'))}</span>
-            <span class="stat-badge">${escapeHtml(this.t('total'))}: ${keyCount}</span>
+          <div class="provider-meta-line">
+            <span class="meta-dot ${activeKeys > 0 ? 'active' : ''}" aria-hidden="true"></span>
+            <span>${activeKeys} ${escapeHtml(this.t('active'))}</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>${escapeHtml(this.t('total'))}: ${keyCount}</span>
           </div>
           <div class="keys-preview">${previews}${more}</div>
         </div>`;
@@ -1319,6 +1342,8 @@ export class App {
       this.closeModal('modalEncrypt');
       this.showToast(this.t('toastEncUnlocked'));
       this.updateEncryptStatus();
+      this.loadProviders();
+      this.vault3d?.pulse(1);
     } else {
       this.showToast(this.t('toastWrongPw'), 'error');
     }
@@ -1461,6 +1486,8 @@ export class App {
     } else if (theme === 'theme-light' || theme === 'theme-dark') {
       document.body.className = theme;
     }
+    this.vault3d?.redraw();
+    this.lock3d?.redraw();
   }
 
   async saveSettings() {

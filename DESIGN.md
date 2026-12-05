@@ -1,16 +1,17 @@
 # API Key Manager — Design System (`DESIGN.md`)
 
-A quiet, precision-crafted secrets-manager interface modeled on developer vault products (**Doppler**, **Infisical**, and **1Password**), built with zero-dependency vanilla CSS custom properties, full dark/light theme support, and native EN/FA RTL mirroring.
+An Obsidian 3D Vault developer secrets-manager interface grounded in `gemini-frontend-design` discipline and live REA browser inspections of **Resend** (`resend.com`), **Linear** (`linear.app`), and **Raycast** (`raycast.com`), built with zero-dependency vanilla CSS custom properties, a lightweight Canvas 3D engine (`js/vault3d.js`), full dark/light theme support, and native EN/FA RTL mirroring.
 
 ---
 
-## 1. Design Principles
+## 1. Design Principles & Reference Benchmarks
 
 | Reference | Principle Adopted | Where It Lives |
 |---|---|---|
-| **Doppler** | Quiet layered dark slate/charcoal surfaces (no pure `#000`), single accent used sparingly, high-density monospace secrets table with masked values & status chips | `:root` tokens, `.keys-table-head`, `.key-row`, `.key-status` |
-| **Infisical** | Search-first top bar, subtle per-provider brand accents (left border + tinted icon tile, never a rainbow), hover-revealed row actions, skeleton shimmer on load | `.top-bar`, `.provider-card[style*="--brand"]`, `.key-actions`, `.skeleton-card` |
-| **1Password** | Calm, centered vault unlock composition with single focal password input; pinned/favorite items elevated as hero cards at the top; scannable brand-anchored cards | `.modal-vault-lock`, `.pinned-grid`, `.provider-card.is-pinned` |
+| **Resend** (`resend.com`) | Deep obsidian canvas (`#07080B`), real-time 3D faceted geometric core reacting to pointer parallax and encryption state | `:root` tokens, `.vault-stage`, `.vault-3d-stage`, `js/vault3d.js` |
+| **Linear** (`linear.app`) | Translucent glass sticky header, 1px hairline depth (`rgba(255,255,255,0.08)`), subtle top-edge specular rims, unified recessed telemetry bar | `.top-bar`, `.vault-stage`, `.stats-strip`, `.provider-card` |
+| **Raycast** (`raycast.com`) | Tactile 3D beveled keycap icon tiles, recessed segmented filter & layout rails, cursor-following brand spotlight sheen | `.provider-icon-placeholder`, `.filter-chips`, `.layout-switcher`, `.provider-card::before` |
+| **1Password** | Calm, centered vault unlock composition featuring an interactive 3D lock core that pulses on password input | `.modal-vault-lock`, `#vaultLock3dCanvas` |
 
 ---
 
@@ -19,20 +20,20 @@ A quiet, precision-crafted secrets-manager interface modeled on developer vault 
 ### Dark Theme (Default — `:root`)
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#0B0E14` | Base app canvas (deep slate, not pure black) |
-| `--bg-glow` | `#121826` | Subtle top radial ambient glow |
-| `--surface-1` | `#12161F` | Primary cards & panels |
-| `--surface-2` | `#181D29` | Elevated modals & popovers |
-| `--surface-3` | `#202736` | Secondary buttons, chips, hover fills |
-| `--inset` | `#090C11` | Inputs, code blocks, secret value wells |
-| `--line` | `#242B3A` | Subtle structural dividers |
-| `--line-strong` | `#353F54` | Active borders & hover outlines |
-| `--ink` | `#F1F5F9` | Primary text |
-| `--ink-2` | `#94A3B8` | Secondary labels & metadata |
-| `--ink-3` | `#64748B` | Muted hints & placeholders |
-| `--accent` | `#E0B049` | Primary CTA & active focus ring |
-| `--accent-strong` | `#EDC35E` | Primary CTA hover |
-| `--on-accent` | `#1B1404` | Text on primary accent |
+| `--bg` | `#07080B` | Base obsidian canvas |
+| `--bg-glow` | `#101522` | Subtle top radial ambient glow |
+| `--surface-1` | `#0E1016` | Primary cards & stage surface |
+| `--surface-2` | `#141720` | Elevated modals, toasts & gradients |
+| `--surface-3` | `#1C202D` | Secondary buttons & active rail pills |
+| `--inset` | `#090B10` | Recessed rails, inputs & secret wells |
+| `--line` | `rgba(255, 255, 255, 0.08)` | Subtle architectural hairlines |
+| `--line-strong` | `rgba(255, 255, 255, 0.16)` | Active borders & hover outlines |
+| `--ink` | `#F4F6FA` | Primary text |
+| `--ink-2` | `#9AA3B5` | Secondary labels & metadata |
+| `--ink-3` | `#6B758A` | Muted hints & placeholders |
+| `--accent` | `#E2B75B` | Primary CTA & active focus ring |
+| `--accent-strong` | `#F0C973` | Primary CTA highlight |
+| `--on-accent` | `#171205` | Text on primary accent |
 | `--ok` | `#10B981` | Active keys, unlocked vault, copy success |
 | `--warn` | `#F59E0B` | Locked vault, expiring/revoked warnings |
 | `--danger-bg` | `#DC2626` | Destructive CTA background |
@@ -41,17 +42,18 @@ A quiet, precision-crafted secrets-manager interface modeled on developer vault 
 ### Light Theme (`.theme-light`)
 | Token | Value | Role |
 |---|---|---|
-| `--bg` | `#F6F7F9` | Base canvas |
-| `--surface-1` | `#FFFFFF` | Cards |
+| `--bg` | `#F3F4F7` | Base stone-light canvas |
+| `--surface-1` | `#FFFFFF` | Cards & stage |
 | `--surface-2` | `#FFFFFF` | Modals |
-| `--surface-3` | `#EEF1F6` | Secondary buttons & chips |
-| `--inset` | `#F8FAFC` | Inputs & secret wells |
-| `--line` | `#E2E8F0` | Dividers |
-| `--line-strong` | `#CBD5E1` | Hover/input borders |
-| `--ink` | `#0F172A` | Primary text |
-| `--ink-2` | `#475569` | Secondary text |
-| `--ink-3` | `#64748B` | Muted text |
-| `--accent` | `#C68E1E` | Primary CTA |
+| `--surface-3` | `#ECEFF4` | Secondary buttons & active rail pills |
+| `--inset` | `#F7F8FA` | Recessed rails, inputs & secret wells |
+| `--line` | `rgba(15, 23, 42, 0.09)` | Hairline dividers |
+| `--line-strong` | `rgba(15, 23, 42, 0.18)` | Hover/input borders |
+| `--ink` | `#0D1117` | Primary text |
+| `--ink-2` | `#4B5568` | Secondary text |
+| `--ink-3` | `#6B758A` | Muted text |
+| `--accent` | `#B8831A` | Primary CTA |
+| `--accent-text` | `#8A5E08` | Accessible accent text |
 | `--ok` | `#059669` | Success / active |
 | `--warn` | `#D97706` | Warning / locked |
 | `--danger-bg` | `#DC2626` | Destructive CTA |
@@ -62,22 +64,20 @@ Applied via `style="--brand: <hex>"` on `.provider-card` and `.provider-detail-h
 
 ---
 
-## 3. Typography & Spacing Scale
+## 3. Typography & Hierarchy
 
-- **UI Font:** `'Inter', 'Vazirmatn', system-ui, -apple-system, sans-serif` (system fallback offline)
-- **Monospace Font:** `'Source Code Pro', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', monospace` (used for API keys, base URLs, model tags, and stats counters with `font-variant-numeric: tabular-nums`)
-- **Type Scale:** `11px` (micro chips/table headers) · `12px` (mono URLs/keys) · `13.5px` (body/controls) · `15px` (card titles/modal headers) · `20px` (page heading)
-- **Spacing Scale:** `4px` · `6px` · `8px` · `12px` · `16px` · `20px` · `24px`
-- **Radii:** `--radius-sm: 6px` · `--radius: 8px` · `--radius-lg: 12px` · `--radius-xl: 16px`
+- **UI Font:** `'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, sans-serif`
+- **Monospace Font:** `'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', monospace` (used for API keys, base URLs, model tags, and stats counters with `font-variant-numeric: tabular-nums`)
+- **Strict 3-Step Body Scale:** `--text-sm: 12px` · `--text-base: 13.5px` · `--text-lg: 15px` (page heading `22px` & navbar brand `16.5px` exempt; above-the-fold controls stay `>= 13px`)
+- **Sentence-case Discipline:** Section headings, table headers, and UI labels use clean sentence case without `ALL CAPS` kickers or decorative status pills.
+- **Radii:** `--radius-sm: 6px` · `--radius: 9px` · `--radius-lg: 13px` · `--radius-xl: 18px`
 
 ---
 
-## 4. Motion & Accessibility
+## 4. 3D Subsystem, Motion & Accessibility
 
-- **Card Entrance Stagger:** `cardIn` (`220ms cubic-bezier(0.2, 0.8, 0.2, 1)`) staggered by `calc(var(--i, 0) * 28ms)`.
-- **Modal Transitions:** `180ms` opacity fade + `translateY(10px) scale(0.985)` settle.
-- **Copy Feedback:** `.copied` state flashes `--ok` border/color for `1200ms`.
-- **Skeleton Shimmer:** `1.4s` linear gradient sweep while IndexedDB initializes.
-- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` collapses all transitions and animations to `0.01ms`.
-- **Touch & Keyboard:** Hover-revealed `.key-actions` remain visible on `:focus-within` and on `@media (hover: none), (pointer: coarse)`. All interactive elements preserve `2px solid var(--accent)` `:focus-visible` rings.
-- **RTL:** All directional borders, paddings, and insets use CSS logical properties (`border-inline-start`, `inset-inline-end`, `padding-inline`).
+- **Real-Time 3D Vault Core (`js/vault3d.js`):** Zero-dependency Canvas 2D perspective-projected 3D octahedron + inner suspended core + dual gyroscopic rings with directional specular facet shading. Reflects encryption state (`plaintext` gold, `unlocked` emerald, `locked` amber), pauses automatically via `IntersectionObserver` and `visibilitychange`, and freezes cleanly to a static isometric render under `prefers-reduced-motion: reduce`.
+- **3D Perspective Provider Cards:** Desktop fine-pointer hover smoothly tilts cards (`rotateX`/`rotateY` clamped within `±3.25deg`) with cursor-tracked radial brand spotlight (`--mx`, `--my`) throttled via `requestAnimationFrame`.
+- **Card Entrance Stagger:** `cardIn` (`200ms cubic-bezier(0.22, 1, 0.36, 1)`) staggered by `calc(var(--i, 0) * 18ms)`.
+- **Explicit Transitions:** All CSS transitions name explicit properties (`border-color`, `transform`, `box-shadow`, `opacity`, `background`, `color`) with zero `transition: all`.
+- **Reduced Motion & Touch:** `@media (prefers-reduced-motion: reduce)` collapses transitions/animations and disables 3D tilt; `.key-actions` remain visible on `:focus-within` and coarse pointers; all directional styles use CSS logical properties (`border-inline-start`, `inset-inline-end`, `padding-inline`).

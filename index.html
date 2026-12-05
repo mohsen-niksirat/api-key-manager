@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0D0F12" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#07080B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="theme-dark">
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -45,7 +47,9 @@
         <button class="modal-close" data-action="close-modal" data-modal="modalEncrypt" data-i18n-title="close" title="Close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div class="vault-lock-hero">
-        <div class="vault-lock-emblem" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></div>
+        <div class="vault-lock-emblem vault-lock-3d" aria-hidden="true">
+          <canvas id="vaultLock3dCanvas" width="112" height="112"></canvas>
+        </div>
         <p class="vault-lock-subtitle" data-i18n="unlockSubtitle">Enter your master password to unlock encrypted keys.</p>
       </div>
       <div id="encryptStatus" class="encrypt-status"></div>
@@ -111,15 +115,22 @@
 
     <!-- Main Content -->
     <main class="main-content">
-      <div class="providers-header">
-        <h2 data-i18n="yourProviders">Your API Providers</h2>
-        <div class="providers-header-actions">
-          <button id="btnTrash" class="btn btn-ghost" data-i18n-title="trashTitle" title="Recycle bin" aria-label="Recycle bin"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
-          <button id="btnBrowseDirectory" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg><span data-i18n="browseDirectory">Browse directory</span></button>
-          <button id="btnAddProvider" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addProvider">Add Provider</span></button>
+      <section class="vault-stage">
+        <div class="vault-stage-main">
+          <div class="providers-header">
+            <h2 data-i18n="yourProviders">Your API Providers</h2>
+            <div class="providers-header-actions">
+              <button id="btnTrash" class="btn btn-ghost" data-i18n-title="trashTitle" title="Recycle bin" aria-label="Recycle bin"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+              <button id="btnBrowseDirectory" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg><span data-i18n="browseDirectory">Browse directory</span></button>
+              <button id="btnAddProvider" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addProvider">Add Provider</span></button>
+            </div>
+          </div>
+          <div id="statsStrip" class="stats-strip" aria-live="polite"></div>
         </div>
-      </div>
-      <div id="statsStrip" class="stats-strip" aria-live="polite"></div>
+        <div class="vault-3d-stage" aria-hidden="true">
+          <canvas id="vault3dCanvas" width="144" height="144"></canvas>
+        </div>
+      </section>
       <div class="filter-bar">
         <div class="filter-chips" id="filterChips">
           <button class="chip active" data-filter="all" data-i18n="filterAll">All</button>
